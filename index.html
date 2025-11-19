@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <title>Pengurusan Sekolah Bersepadu AIO</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root{
+      --bg:#f4f6fb;
+      --card:#ffffff;
+      --ink:#0b1b2b;
+      --muted:#6b7280;
+      --accent:#2563eb;
+      --accent-soft:#e0ebff;
+      --line:#e5e7eb;
+      --danger:#ef4444;
+      --success:#16a34a;
+      --warning:#eab308;
+      --radius-lg:14px;
+      --radius-md:10px;
+      --radius-pill:999px;
+      --shadow-soft:0 14px 30px rgba(15,23,42,.07);
+
+      /* Pastel timeline theme */
+      --pastel-blue:#dbeafe;
+      --pastel-green:#dcfce7;
+      --pastel-lilac:#ede9fe;
+      --pastel-peach:#ffedd5;
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      padding:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+    }
+    body{
+      display:flex;
+      min-height:100vh;
+    }
+    /* SIDEBAR */
+    .sidebar{
+      width:250px;
+      background:#0f172a;
+      color:#e5e7eb;
+      display:flex;
+      flex-direction:column;
+      padding:16px 14px 18px;
+      position:sticky;
+      top:0;
+      height:100vh;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 10px 4px;
+      margin-bottom:10px;
+    }
+    .brand-logo{
+      width:34px;height:34px;
+      border-radius:12px;
+      background:linear-gradient(135deg,#38bdf8,#6366f1);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      font-size:18px;
+      color:#0b1120;
+    }
+    .brand-text{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .brand-title{
+      font-size:15px;
+      font-weight:600;
+    }
+    .brand-sub{
+      font-size:11px;
+      color:#9ca3af;
+    }
+    .sidebar-section-title{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      color:#6b7280;
+      padding:10px 10px 4px;
+    }
+    .nav-btn{
+      border:0;
+      background:transparent;
+      color:#e5e7eb;
+      font-size:13px;
+      padding:9px 10px;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      width:100%;
+      cursor:pointer;
+      margin-bottom:4px;
+      text-align:left;
+      transition:.15s ease background,.15s ease transform;
+    }
+    .nav-btn span.icon{
+      width:18px;
+      text-align:center;
+      font-size:15px;
+    }
+    .nav-btn:hover{
+      background:rgba(148,163,184,.15);
+      transform:translateY(-1px);
+    }
+    .nav-btn.active{
+      background:linear-gradient(135deg,#2563eb,#4f46e5);
+      color:#f9fafb;
+      box-shadow:0 10px 25px rgba(37,99,235,.45);
+    }
+    .nav-footer{
+      margin-top:auto;
+      border-top:1px solid rgba(148,163,184,.3);
+      padding-top:10px;
+      font-size:11px;
+      color:#9ca3af;
+    }
+    .nav-footer span{
+      display:block;
+      margin-bottom:2px;
+    }
+    /* MAIN LAYOUT */
+    .main{
+      flex:1;
+      padding:16px 22px 24px;
+      max-width:1200px;
+      margin:0 auto;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+    header.main-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+    }
+    .title-group h1{
+      font-size:22px;
+      margin:0 0 4px;
+    }
+    .title-group p{
+      margin:0;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .tag-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:6px;
+    }
+    .chip{
+      font-size:11px;
+      padding:4px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.5);
+      color:var(--muted);
+      background:rgba(15,23,42,.02);
+    }
+    .right-tools{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-end;
+      gap:4px;
+    }
+    .badge-pill{
+      font-size:11px;
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      background:rgba(34,197,94,.09);
+      color:#16a34a;
+    }
+    .tiny-text{
+      font-size:11px;
+      color:var(--muted);
+    }
+    /* CONTENT */
+    .views{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      margin-bottom:8px;
+    }
+    .view{
+      display:none;
+      animation:fadeIn .18s ease-out;
+    }
+    .view.active{display:block;}
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(4px);}
+      to{opacity:1;transform:translateY(0);}
+    }
+    .grid{
+      display:grid;
+      gap:12px;
+    }
+    .grid-3{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    .grid-2{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    @media (max-width:960px){
+      body{flex-direction:column;}
+      .sidebar{
+        position:static;
+        height:auto;
+        width:100%;
+        flex-direction:row;
+        flex-wrap:wrap;
+        gap:6px;
+        padding:10px;
+      }
+      .brand{width:100%;margin-bottom:4px;}
+      .sidebar-section-title{display:none;}
+      .nav-btn{
+        flex:1 0 calc(33.33% - 4px);
+        font-size:12px;
+      }
+      .main{
+        padding:12px 10px 20px;
+      }
+      .grid-3,.grid-2{grid-template-columns:1fr;}
+    }
+    @media (max-width:600px){
+      .nav-btn{flex:1 0 calc(50% - 4px);}
+    }
+    .card{
+      background:var(--card);
+      border-radius:var(--radius-lg);
+      padding:12px 13px;
+      box-shadow:var(--shadow-soft);
+      border:1px solid var(--line);
+    }
+    .card-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:6px;
+    }
+    .card-title{
+      font-size:13px;
+      font-weight:600;
+    }
+    .card-sub{
+      font-size:11px;
+      color:var(--muted);
+    }
+    .pill-label{
+      font-size:11px;
+      padding:2px 8px;
+      border-radius:var(--radius-pill);
+      background:var(--accent-soft);
+      color:var(--accent);
+    }
+    .stat-main{
+      font-size:22px;
+      font-weight:600;
+      margin:2px 0 0;
+    }
+    .stat-caption{
+      font-size:11px;
+      color:var(--muted);
+      margin-top:2px;
+    }
+    .stat-row{
+      display:flex;
+      justify-content:space-between;
+      margin-top:6px;
+      font-size:11px;
+      color:var(--muted);
+    }
+    .stat-row span.value{
+      font-weight:600;
+      color:var(--ink);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:12px;
+      margin-top:4px;
+    }
+    th,td{
+      padding:6px 6px;
+      border-bottom:1px solid var(--line);
+      text-align:left;
+      vertical-align:top;
+    }
+    th{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      color:var(--muted);
+      background:#f9fafb;
+    }
+    tr:last-child td{border-bottom:none;}
+    tr.highlight-today td{
+      background:rgba(34,197,94,.06);
+    }
+    .status-chip{
+      font-size:11px;
+      padding:2px 8px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--line);
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+    }
+    .status-chip[data-status="Dirancang"]{
+      border-color:#e5e7eb;
+      background:#f9fafb;
+    }
+    .status-chip[data-status="Dalam Pelaksanaan"]{
+      border-color:#f97316;
+      background:rgba(249,115,22,.06);
+      color:#c2410c;
+    }
+    .status-chip[data-status="Selesai"]{
+      border-color:#22c55e;
+      background:rgba(34,197,94,.06);
+      color:#15803d;
+    }
+    .status-chip[data-status="Tangguh"]{
+      border-color:#eab308;
+      background:rgba(234,179,8,.08);
+      color:#854d0e;
+    }
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:2px 7px;
+      border-radius:var(--radius-pill);
+      background:#f3f4f6;
+      color:#4b5563;
+      font-size:10px;
+      margin:1px;
+    }
+    .tag strong{font-weight:600;}
+    /* FORM */
+    form{
+      margin-top:4px;
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:8px 10px;
+      align-items:flex-start;
+    }
+    .form-row-full{
+      grid-column:1/-1;
+    }
+    label{
+      font-size:11px;
+      color:var(--muted);
+      display:block;
+      margin-bottom:2px;
+    }
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea{
+      width:100%;
+      font-size:12px;
+      padding:6px 7px;
+      border-radius:var(--radius-md);
+      border:1px solid #d1d5db;
+      background:#f9fafb;
+      outline:none;
+      transition:border .12s ease,box-shadow .12s ease,background .12s ease;
+    }
+    textarea{min-height:54px;resize:vertical;}
+    input:focus,select:focus,textarea:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px rgba(37,99,235,.25);
+      background:#ffffff;
+    }
+    .btn{
+      border-radius:var(--radius-pill);
+      border:0;
+      font-size:12px;
+      padding:7px 14px;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,#2563eb,#4f46e5);
+      color:#f9fafb;
+      box-shadow:0 10px 25px rgba(37,99,235,.35);
+    }
+    .btn-ghost{
+      background:transparent;
+      border:1px solid #d1d5db;
+      color:#374151;
+    }
+    .btn-danger{
+      background:rgba(248,113,113,.09);
+      color:#b91c1c;
+      border:1px solid rgba(248,113,113,.5);
+    }
+    .btn-sm{
+      padding:4px 10px;
+      font-size:11px;
+      box-shadow:none;
+    }
+    .btn-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:2px;
+    }
+    .filters{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:4px;
+      font-size:11px;
+      align-items:center;
+    }
+    .filters > div{
+      display:flex;
+      align-items:center;
+      gap:4px;
+    }
+    .filters input,.filters select{
+      font-size:11px;
+      padding:4px 6px;
+      border-radius:999px;
+    }
+    .muted{
+      color:var(--muted);
+      font-size:12px;
+    }
+    .tiny-muted{
+      color:var(--muted);
+      font-size:10px;
+    }
+    .mono{
+      font-family:ui-monospace,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      font-size:11px;
+    }
+    textarea.import-area{
+      width:100%;
+      min-height:120px;
+      font-size:11px;
+      font-family:ui-monospace,Menlo,Monaco,Consolas,"Courier New",monospace;
+    }
+    .badge-domain{
+      font-size:11px;
+      padding:3px 9px;
+      border-radius:var(--radius-pill);
+      background:rgba(37,99,235,.08);
+      color:#1d4ed8;
+    }
+
+    /* TIMELINE + CALENDAR (THEME C PASTEL) */
+    .timeline-layout{
+      display:grid;
+      grid-template-columns:260px minmax(0,1fr);
+      gap:14px;
+    }
+    @media (max-width:960px){
+      .timeline-layout{
+        grid-template-columns:1fr;
+      }
+    }
+    .calendar-shell{
+      background:linear-gradient(135deg,#eff6ff,#eef2ff);
+      border-radius:var(--radius-lg);
+      padding:10px 10px 12px;
+      border:1px solid rgba(148,163,184,.5);
+    }
+    .calendar-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:6px;
+    }
+    .calendar-title{
+      font-size:12px;
+      font-weight:600;
+    }
+    .calendar-month-label{
+      font-size:12px;
+      font-weight:600;
+      color:#1d4ed8;
+    }
+    .calendar-nav-btn{
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.7);
+      background:rgba(255,255,255,.6);
+      font-size:11px;
+      padding:3px 8px;
+      cursor:pointer;
+    }
+    .calendar-grid{
+      display:grid;
+      grid-template-columns:repeat(7,1fr);
+      gap:3px;
+      font-size:11px;
+    }
+    .calendar-day-label{
+      text-align:center;
+      color:var(--muted);
+      margin-bottom:2px;
+    }
+    .calendar-cell{
+      height:28px;
+      border-radius:8px;
+      text-align:center;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      position:relative;
+      background:rgba(255,255,255,.6);
+      border:1px solid rgba(209,213,219,.7);
+    }
+    .calendar-cell.empty{
+      background:transparent;
+      border:none;
+      cursor:default;
+    }
+    .calendar-cell.has-events::after{
+      content:'';
+      width:5px;height:5px;
+      border-radius:999px;
+      background:#22c55e;
+      position:absolute;
+      bottom:4px;
+      left:50%;
+      transform:translateX(-50%);
+    }
+    .calendar-cell.today{
+      border-color:#38bdf8;
+      box-shadow:0 0 0 1px rgba(56,189,248,.55);
+      font-weight:600;
+      background:var(--pastel-blue);
+    }
+    .calendar-cell.selected{
+      background:var(--pastel-lilac);
+      border-color:#8b5cf6;
+      font-weight:600;
+    }
+    .calendar-legend{
+      margin-top:6px;
+      font-size:10px;
+      color:var(--muted);
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .calendar-legend span{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+    }
+    .legend-dot{
+      width:8px;height:8px;
+      border-radius:999px;
+      background:#22c55e;
+    }
+
+    .timeline-filter-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      font-size:11px;
+      margin-bottom:6px;
+      align-items:center;
+    }
+    .timeline-filter-row select,
+    .timeline-filter-row input{
+      font-size:11px;
+      padding:4px 7px;
+      border-radius:999px;
+      border:1px solid #d1d5db;
+      background:#f9fafb;
+    }
+    .timeline-list{
+      max-height:420px;
+      overflow-y:auto;
+      padding-right:4px;
+    }
+    .timeline-group{
+      margin-bottom:8px;
+      border-radius:var(--radius-md);
+      padding:6px 8px 6px;
+      background:rgba(255,255,255,.7);
+      border:1px solid rgba(209,213,219,.8);
+    }
+    .timeline-group-title{
+      font-size:11px;
+      font-weight:600;
+      margin-bottom:4px;
+      display:flex;
+      align-items:center;
+      gap:4px;
+    }
+    .timeline-group-title span.badge{
+      font-size:10px;
+      padding:1px 7px;
+      border-radius:999px;
+      background:var(--pastel-blue);
+      color:#1d4ed8;
+    }
+    .timeline-item{
+      display:flex;
+      gap:8px;
+      padding:5px 4px;
+      border-radius:10px;
+      cursor:pointer;
+      transition:background .12s ease,transform .12s ease;
+    }
+    .timeline-item:hover{
+      background:rgba(226,232,240,.7);
+      transform:translateY(-1px);
+    }
+    .timeline-item-date{
+      font-size:11px;
+      min-width:70px;
+      color:#4b5563;
+    }
+    .timeline-item-main{
+      flex:1;
+    }
+    .timeline-item-main strong{
+      font-size:12px;
+      display:block;
+    }
+    .timeline-item-meta{
+      font-size:10px;
+      color:var(--muted);
+      margin-top:1px;
+    }
+    .timeline-item-tags{
+      margin-top:2px;
+    }
+    .timeline-tag{
+      font-size:10px;
+      padding:2px 6px;
+      border-radius:999px;
+      background:#f3f4f6;
+      margin-right:3px;
+      display:inline-block;
+    }
+    .timeline-status-pill{
+      font-size:10px;
+      padding:2px 6px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.8);
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+    }
+    .timeline-status-pill[data-status="Dirancang"]{
+      background:var(--pastel-peach);
+      border-color:#fdba74;
+      color:#92400e;
+    }
+    .timeline-status-pill[data-status="Dalam Pelaksanaan"]{
+      background:#fffbeb;
+      border-color:#facc15;
+      color:#854d0e;
+    }
+    .timeline-status-pill[data-status="Selesai"]{
+      background:var(--pastel-green);
+      border-color:#4ade80;
+      color:#166534;
+    }
+    .timeline-status-pill[data-status="Tangguh"]{
+      background:#fee2e2;
+      border-color:#fca5a5;
+      color:#991b1b;
+    }
+    .timeline-item.today{
+      background:var(--pastel-blue);
+      border-radius:12px;
+    }
+
+    /* POPUP DETAIL */
+    .popup-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(15,23,42,.35);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:40;
+    }
+    .popup-backdrop.active{display:flex;}
+    .popup-card{
+      background:#ffffff;
+      border-radius:16px;
+      padding:14px 16px 12px;
+      max-width:420px;
+      width:100%;
+      box-shadow:0 22px 60px rgba(15,23,42,.35);
+      border:1px solid #e5e7eb;
+    }
+    .popup-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      margin-bottom:6px;
+      gap:8px;
+    }
+    .popup-header h3{
+      font-size:14px;
+      margin:0 0 2px;
+    }
+    .popup-header p{
+      margin:0;
+      font-size:11px;
+      color:var(--muted);
+    }
+    .popup-close-btn{
+      border-radius:999px;
+      border:1px solid #e5e7eb;
+      background:#f9fafb;
+      font-size:11px;
+      padding:2px 7px;
+      cursor:pointer;
+    }
+    .popup-body{
+      font-size:12px;
+      color:#374151;
+    }
+    .popup-body dl{
+      margin:6px 0;
+    }
+    .popup-body dt{
+      font-size:11px;
+      color:var(--muted);
+      margin-top:4px;
+    }
+    .popup-body dd{
+      margin:0;
+      font-size:12px;
+    }
+    .popup-footer{
+      margin-top:8px;
+      display:flex;
+      justify-content:flex-end;
+      gap:6px;
+    }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">AIO</div>
+      <div class="brand-text">
+        <div class="brand-title">Pengurusan Sekolah</div>
+        <div class="brand-sub">Pentadbiran · Kurikulum · HEM · Kokurikulum</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section-title">Modul Utama</div>
+    <button class="nav-btn active" data-view="dashboard">
+      <span class="icon">📊</span><span>Dashboard Sekolah</span>
+    </button>
+    <button class="nav-btn" data-view="pentadbiran" data-domain="Pentadbiran">
+      <span class="icon">🏛️</span><span>Pentadbiran</span>
+    </button>
+    <button class="nav-btn" data-view="kurikulum" data-domain="Kurikulum">
+      <span class="icon">📚</span><span>Kurikulum</span>
+    </button>
+    <button class="nav-btn" data-view="hem" data-domain="HEM">
+      <span class="icon">❤️</span><span>Hal Ehwal Murid</span>
+    </button>
+    <button class="nav-btn" data-view="kokurikulum" data-domain="Kokurikulum">
+      <span class="icon">🏅</span><span>Kokurikulum</span>
+    </button>
+    <button class="nav-btn" data-view="timeline">
+      <span class="icon">📅</span><span>Timeline</span>
+    </button>
+
+    <div class="sidebar-section-title">Analisis & Tetapan</div>
+    <button class="nav-btn" data-view="laporan">
+      <span class="icon">📑</span><span>Laporan & Ringkasan</span>
+    </button>
+    <button class="nav-btn" data-view="tetapan">
+      <span class="icon">⚙️</span><span>Tetapan & Data</span>
+    </button>
+
+    <div class="nav-footer">
+      <span>Selari SKPMg2 & PBPPP</span>
+      <span>KPM · JPN · PPD · Sekolah</span>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="main-header">
+      <div class="title-group">
+        <h1>Pengurusan Sekolah Bersepadu AIO</h1>
+        <p>Hub operasi untuk pengurusan pentadbiran, kurikulum, HEM dan kokurikulum secara menyeluruh – mesra guru & pemimpin sekolah.</p>
+        <div class="tag-row">
+          <span class="chip">SKPMg2 Standard 1–5</span>
+          <span class="chip">PBPPP & Portfolio PYD</span>
+          <span class="chip">Rutin · Program · Intervensi · Laporan</span>
+        </div>
+      </div>
+      <div class="right-tools">
+        <div class="badge-pill" id="summary-total-badge">0 rekod aktif</div>
+        <div class="tiny-text" id="summary-last-sync">Data tempatan (localStorage)</div>
+      </div>
+    </header>
+
+    <section class="views">
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="grid grid-3">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Operasi Harian</div>
+                <div class="card-sub">Ringkasan 4 domain utama</div>
+              </div>
+              <span class="pill-label">Kad Domain</span>
+            </div>
+            <div class="grid grid-2">
+              <div>
+                <div class="stat-main" id="stat-total-pentadbiran">0</div>
+                <div class="stat-caption">Pentadbiran</div>
+              </div>
+              <div>
+                <div class="stat-main" id="stat-total-kurikulum">0</div>
+                <div class="stat-caption">Kurikulum</div>
+              </div>
+              <div>
+                <div class="stat-main" id="stat-total-hem">0</div>
+                <div class="stat-caption">HEM</div>
+              </div>
+              <div>
+                <div class="stat-main" id="stat-total-kokurikulum">0</div>
+                <div class="stat-caption">Kokurikulum</div>
+              </div>
+            </div>
+            <div class="stat-row">
+              <span>Jumlah semua rekod</span>
+              <span class="value" id="stat-total-all">0</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Status Pelaksanaan</div>
+                <div class="card-sub">Perincian status program / tindakan</div>
+              </div>
+              <span class="pill-label">Status</span>
+            </div>
+            <div class="stat-row">
+              <span>Dirancang</span><span class="value" id="stat-status-dirancang">0</span>
+            </div>
+            <div class="stat-row">
+              <span>Dalam Pelaksanaan</span><span class="value" id="stat-status-pelaksanaan">0</span>
+            </div>
+            <div class="stat-row">
+              <span>Selesai</span><span class="value" id="stat-status-selesai">0</span>
+            </div>
+            <div class="stat-row">
+              <span>Tangguh</span><span class="value" id="stat-status-tangguh">0</span>
+            </div>
+            <p class="tiny-muted" style="margin-top:8px">
+              Gunakan modul domain untuk mengemas kini status bagi menyokong laporan SKPMg2 & PBPPP.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Penjajaran Standard KPM</div>
+                <div class="card-sub">Sasaran & standard utama</div>
+              </div>
+              <span class="pill-label">Fokus KPM</span>
+            </div>
+            <ul class="tiny-muted" style="padding-left:16px;margin:4px 0 8px;">
+              <li>Standard SKPMg2 (1: Kepimpinan, 2: Pengurusan, 3: PdP, 4: Kokurikulum, 5: Murid)</li>
+              <li>Rekod keberhasilan & eviden untuk PBPPP dan LPB</li>
+              <li>Pengoperasian sekolah: pentadbiran, guru, murid, ibu bapa & komuniti</li>
+            </ul>
+            <p class="tiny-muted">
+              Tip: Setiap rekod boleh ditanda dengan <span class="mono">Standard SKPMg2</span>, <span class="mono">Sasaran</span> dan <span class="mono">Pautan Eviden</span>.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Tugas & Rutin Hari Ini</div>
+                <div class="card-sub" id="caption-hari-ini"></div>
+              </div>
+            </div>
+            <table id="table-hari-ini">
+              <thead>
+                <tr>
+                  <th>Tarikh</th>
+                  <th>Domain</th>
+                  <th>Tindakan / Program</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <p class="tiny-muted" style="margin-top:6px">
+              Hanya rekod yang bertarikh hari ini dipaparkan di sini. Tukar domain untuk mengemas kini data.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Program / Intervensi Terdekat</div>
+                <div class="card-sub">7 hari dari tarikh semasa</div>
+              </div>
+            </div>
+            <table id="table-akan-datang">
+              <thead>
+                <tr>
+                  <th>Tarikh</th>
+                  <th>Domain</th>
+                  <th>Program</th>
+                  <th>Sasaran</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <p class="tiny-muted" style="margin-top:6px">
+              Sesuai untuk menyelaras pelaksanaan program mingguan bersama pihak pentadbiran & guru penasihat.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOMAIN PROGRAM VIEW -->
+      <section class="view" id="view-domain-program">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Modul Domain</div>
+              <div class="card-sub">
+                Pengurusan rutin, program dan intervensi bagi domain:
+                <span class="badge-domain" id="current-domain-label">Pentadbiran</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-ghost btn-sm" type="button" id="btn-jump-dashboard">📊 Dashboard</button>
+            </div>
+          </div>
+
+          <form id="form-program">
+            <div>
+              <label>Tarikh Pelaksanaan</label>
+              <input type="date" id="fld-tarikh" required>
+            </div>
+            <div>
+              <label>Jenis</label>
+              <select id="fld-jenis" required>
+                <option value="">-- Pilih --</option>
+                <option>Rutin Harian</option>
+                <option>Mesyuarat</option>
+                <option>Program / Aktiviti</option>
+                <option>Intervensi / Susulan</option>
+                <option>Pelaporan / Refleksi</option>
+              </select>
+            </div>
+            <div>
+              <label>Unit / Sub-Unit</label>
+              <input type="text" id="fld-unit" placeholder="Contoh: Disiplin, 3K, Panitia Matematik" required>
+            </div>
+            <div>
+              <label>Sasaran Utama</label>
+              <select id="fld-sasaran" required>
+                <option value="">-- Pilih --</option>
+                <option>Guru</option>
+                <option>Murid</option>
+                <option>Ibu Bapa</option>
+                <option>Komuniti</option>
+                <option>Guru & Murid</option>
+                <option>Murid & Ibu Bapa</option>
+              </select>
+            </div>
+
+            <div class="form-row-full">
+              <label>Tajuk Tindakan / Program</label>
+              <input type="text" id="fld-tajuk" placeholder="Contoh: Taklimat REFORM Tahun 6, Mesyuarat Kurikulum Bil.1/2025" required>
+            </div>
+
+            <div>
+              <label>Fokus / Bidang KPM</label>
+              <select id="fld-fokus">
+                <option value="">-- Pilih (jika berkaitan) --</option>
+                <option>SKPMg2 Standard 1: Kepimpinan</option>
+                <option>SKPMg2 Standard 2: Pengurusan Organisasi</option>
+                <option>SKPMg2 Standard 3: Pengajaran & Pembelajaran</option>
+                <option>SKPMg2 Standard 4: Kokurikulum</option>
+                <option>SKPMg2 Standard 5: Kemenjadian Murid</option>
+                <option>PBPPP / LPB</option>
+                <option>Disiplin & SSDM</option>
+                <option>Reformasi HEM / REFORM</option>
+                <option>Perancangan Strategik Sekolah</option>
+              </select>
+            </div>
+            <div>
+              <label>Standard / Item Rujukan</label>
+              <input type="text" id="fld-standard" placeholder="Contoh: SKPMg2 3.1.2, PBPPP Kriteria 1.1">
+            </div>
+            <div>
+              <label>Status Pelaksanaan</label>
+              <select id="fld-status" required>
+                <option value="Dirancang">Dirancang</option>
+                <option value="Dalam Pelaksanaan">Dalam Pelaksanaan</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Tangguh">Tangguh</option>
+              </select>
+            </div>
+            <div>
+              <label>Pautan Eviden (Opsyen)</label>
+              <input type="text" id="fld-pautan" placeholder="URL Google Drive, gambar, laporan dsb.">
+            </div>
+
+            <div class="form-row-full">
+              <label>Catatan Ringkas</label>
+              <textarea id="fld-catatan" placeholder="Contoh: Catatan pelaksanaan, isu utama, tindakan susulan, kehadiran, dapatan penting."></textarea>
+            </div>
+
+            <div class="form-row-full btn-row">
+              <button class="btn btn-primary" type="submit">➕ Simpan Rekod Domain</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="btn-clear-form">Reset Borang</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Senarai Rekod Domain</div>
+              <div class="card-sub">Penapis mengikut tarikh, status, sasaran & carian teks</div>
+            </div>
+          </div>
+
+          <div class="filters">
+            <div>
+              <span class="tiny-muted">Tarikh:</span>
+              <input type="date" id="flt-dari">
+              <span class="tiny-muted">hingga</span>
+              <input type="date" id="flt-hingga">
+            </div>
+            <div>
+              <span class="tiny-muted">Status:</span>
+              <select id="flt-status">
+                <option value="">Semua</option>
+                <option>Dirancang</option>
+                <option>Dalam Pelaksanaan</option>
+                <option>Selesai</option>
+                <option>Tangguh</option>
+              </select>
+            </div>
+            <div>
+              <span class="tiny-muted">Sasaran:</span>
+              <select id="flt-sasaran">
+                <option value="">Semua</option>
+                <option>Guru</option>
+                <option>Murid</option>
+                <option>Ibu Bapa</option>
+                <option>Komuniti</option>
+                <option>Guru & Murid</option>
+                <option>Murid & Ibu Bapa</option>
+              </select>
+            </div>
+            <div>
+              <span class="tiny-muted">Cari:</span>
+              <input type="text" id="flt-cari" placeholder="tajuk / unit / standard" />
+            </div>
+            <div>
+              <button class="btn btn-ghost btn-sm" type="button" id="btn-reset-filter">Set Semula</button>
+            </div>
+          </div>
+
+          <table id="table-domain">
+            <thead>
+              <tr>
+                <th>Tarikh</th>
+                <th>Unit / Sub-Unit</th>
+                <th>Tajuk</th>
+                <th>Status</th>
+                <th>Sasaran</th>
+                <th>Standard & Eviden</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="tiny-muted" style="margin-top:6px">
+            Klik domain berbeza di menu kiri untuk menapis rekod mengikut modul Pentadbiran, Kurikulum, HEM atau Kokurikulum.
+          </p>
+        </div>
+      </section>
+
+      <!-- TIMELINE VIEW -->
+      <section class="view" id="view-timeline">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Timeline Operasi Sekolah</div>
+              <div class="card-sub">Paparan masa bagi semua rekod – disusun mengikut tarikh & domain</div>
+            </div>
+          </div>
+          <div class="timeline-layout">
+            <!-- Calendar -->
+            <div class="calendar-shell">
+              <div class="calendar-header">
+                <button class="calendar-nav-btn" type="button" id="cal-prev">‹</button>
+                <div class="calendar-month-label" id="cal-month-label">—</div>
+                <button class="calendar-nav-btn" type="button" id="cal-next">›</button>
+              </div>
+              <div class="calendar-grid">
+                <div class="calendar-day-label">Isn</div>
+                <div class="calendar-day-label">Sel</div>
+                <div class="calendar-day-label">Rab</div>
+                <div class="calendar-day-label">Kha</div>
+                <div class="calendar-day-label">Jum</div>
+                <div class="calendar-day-label">Sab</div>
+                <div class="calendar-day-label">Ahd</div>
+              </div>
+              <div class="calendar-grid" id="cal-grid">
+                <!-- Diisi JS -->
+              </div>
+              <div class="calendar-legend">
+                <span><span class="legend-dot"></span> Terdapat rekod</span>
+                <span>🟦 Hari ini</span>
+                <span>🟣 Tarikh dipilih</span>
+              </div>
+            </div>
+
+            <!-- Timeline list -->
+            <div>
+              <div class="timeline-filter-row">
+                <span class="tiny-muted">Domain:</span>
+                <select id="tl-domain">
+                  <option value="Semua">Semua</option>
+                  <option value="Pentadbiran">Pentadbiran</option>
+                  <option value="Kurikulum">Kurikulum</option>
+                  <option value="HEM">HEM</option>
+                  <option value="Kokurikulum">Kokurikulum</option>
+                </select>
+                <span class="tiny-muted">Cari:</span>
+                <input type="text" id="tl-cari" placeholder="tajuk / unit / standard">
+              </div>
+              <div class="timeline-list" id="timeline-list">
+                <!-- Diisi JS -->
+              </div>
+              <p class="tiny-muted" style="margin-top:6px">
+                Klik item untuk lihat maklumat penuh. Klik tarikh pada kalendar untuk melompat ke rekod tarikh tersebut.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAPORAN & RINGKASAN -->
+      <section class="view" id="view-laporan">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Laporan Ringkas Mengikut Domain & Status</div>
+              <div class="card-sub">Sesuai sebagai asas laporan kepada GB, PPD atau audit SKPMg2</div>
+            </div>
+          </div>
+
+          <table id="table-laporan-domain">
+            <thead>
+              <tr>
+                <th>Domain</th>
+                <th>Dirancang</th>
+                <th>Dalam Pelaksanaan</th>
+                <th>Selesai</th>
+                <th>Tangguh</th>
+                <th>Jumlah</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+          <p class="tiny-muted" style="margin-top:6px">
+            Jadual ini membolehkan pentadbir menilai keseimbangan program antara pentadbiran, kurikulum, HEM dan kokurikulum serta menjejak pelaksanaan mengikut status.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Senarai Pantas Untuk Pelaporan</div>
+              <div class="card-sub">10 rekod terkini (semua domain)</div>
+            </div>
+          </div>
+          <table id="table-laporan-terkini">
+            <thead>
+              <tr>
+                <th>Tarikh</th>
+                <th>Domain</th>
+                <th>Tajuk</th>
+                <th>Unit</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TETAPAN & DATA -->
+      <section class="view" id="view-tetapan">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Pengurusan Data</div>
+              <div class="card-sub">Eksport, import atau reset data rekod pengurusan sekolah</div>
+            </div>
+          </div>
+
+          <p class="muted">
+            Data disimpan di peranti ini menggunakan <span class="mono">localStorage</span>. Anda boleh salin sandaran ke Google Drive / dokumen lain, atau import semula apabila perlu.
+          </p>
+
+          <div class="btn-row" style="margin:6px 0 8px;">
+            <button class="btn btn-primary btn-sm" type="button" id="btn-export-data">⬇️ Eksport Data (JSON)</button>
+            <button class="btn btn-danger btn-sm" type="button" id="btn-reset-data">🗑️ Reset Semua Data</button>
+          </div>
+
+          <label for="import-area">Import Data (tampal JSON dan klik Import)</label>
+          <textarea id="import-area" class="import-area" placeholder='Tampal JSON data di sini...'></textarea>
+          <div class="btn-row" style="margin-top:6px;">
+            <button class="btn btn-ghost btn-sm" type="button" id="btn-import-data">⬆️ Import Data</button>
+          </div>
+          <p class="tiny-muted" style="margin-top:6px">
+            Nota: Pastikan format JSON adalah sah. Struktur asas: <span class="mono">[{ "id":..., "domain":..., "tarikh":..., ... }]</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Panduan Ringkas Struktur Rekod</div>
+              <div class="card-sub">Untuk rujukan penyedia dokumen & pelaksana program</div>
+            </div>
+          </div>
+
+          <ul class="tiny-muted" style="padding-left:16px;margin:4px 0 0;">
+            <li><strong>Domain:</strong> Pentadbiran / Kurikulum / HEM / Kokurikulum</li>
+            <li><strong>Tarikh:</strong> Tarikh pelaksanaan / tarikh mula program</li>
+            <li><strong>Unit / Sub-Unit:</strong> Contoh: SPBT, Disiplin, Panitia Sains, Sukan & Permainan</li>
+            <li><strong>Jenis:</strong> Rutin harian, mesyuarat, program/aktiviti, intervensi, pelaporan/refleksi</li>
+            <li><strong>Sasaran:</strong> Guru, murid, ibu bapa, komuniti (atau kombinasi)</li>
+            <li><strong>Fokus / Standard:</strong> SKPMg2, PBPPP, perancangan strategik, dasar semasa</li>
+            <li><strong>Pautan Eviden:</strong> URL ke lampiran (Google Drive, foto, laporan, minit mesyuarat)</li>
+          </ul>
+        </div>
+      </section>
+    </section>
+
+    <footer class="tiny-muted">
+      Pengurusan Sekolah Bersepadu AIO · Boleh disesuaikan mengikut keperluan sekolah, JPN/PPD & garis panduan KPM terkini.
+    </footer>
+  </main>
+
+  <!-- POPUP DETAIL TIMELINE -->
+  <div class="popup-backdrop" id="popup-backdrop">
+    <div class="popup-card">
+      <div class="popup-header">
+        <div>
+          <h3 id="popup-title">Tajuk</h3>
+          <p id="popup-sub">—</p>
+        </div>
+        <button class="popup-close-btn" type="button" id="popup-close">Tutup</button>
+      </div>
+      <div class="popup-body">
+        <dl>
+          <dt>Tarikh</dt>
+          <dd id="popup-date">—</dd>
+          <dt>Domain & Unit / Sub-Unit</dt>
+          <dd id="popup-domain-unit">—</dd>
+          <dt>Jenis & Sasaran</dt>
+          <dd id="popup-jenis-sasaran">—</dd>
+          <dt>Status</dt>
+          <dd id="popup-status">—</dd>
+          <dt>Standard / Fokus</dt>
+          <dd id="popup-standard-fokus">—</dd>
+          <dt>Pautan Eviden</dt>
+          <dd id="popup-eviden">—</dd>
+          <dt>Catatan</dt>
+          <dd id="popup-catatan">—</dd>
+        </dl>
+      </div>
+      <div class="popup-footer">
+        <button class="btn btn-ghost btn-sm" type="button" id="popup-copy">Salin Ringkasan</button>
+        <button class="btn btn-primary btn-sm" type="button" id="popup-close-2">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const STORAGE_KEY = 'psbAIO_rekod_v1';
+      let records = [];
+      let currentDomain = 'Pentadbiran';
+      let lastSync = null;
+
+      // Timeline state
+      let timelineMonth;
+      let timelineYear;
+      let timelineDomainFilter = 'Semua';
+      let timelineSelectedDate = null;
+
+      // UTIL
+      function saveRecords(){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        lastSync = new Date();
+        updateSummaryBadge();
+      }
+      function loadRecords(){
+        try{
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if(raw){
+            records = JSON.parse(raw) || [];
+          } else {
+            records = [];
+          }
+        }catch(e){
+          records = [];
+        }
+        updateSummaryBadge();
+      }
+      function formatDate(dStr){
+        if(!dStr) return '';
+        const p = dStr.split('-');
+        if(p.length !== 3) return dStr;
+        return p[2] + '/' + p[1] + '/' + p[0];
+      }
+      function todayISO(){
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth()+1).padStart(2,'0');
+        const day = String(d.getDate()).padStart(2,'0');
+        return y + '-' + m + '-' + day;
+      }
+      function addDaysISO(start, days){
+        const d = new Date(start);
+        d.setDate(d.getDate()+days);
+        const y = d.getFullYear();
+        const m = String(d.getMonth()+1).padStart(2,'0');
+        const day = String(d.getDate()).padStart(2,'0');
+        return y + '-' + m + '-' + day;
+      }
+      function compareISO(a,b){
+        if(a===b) return 0;
+        return a < b ? -1 : 1;
+      }
+
+      // NAV HANDLING
+      const navButtons = document.querySelectorAll('.nav-btn');
+      const views = {
+        dashboard: document.getElementById('view-dashboard'),
+        domain: document.getElementById('view-domain-program'),
+        timeline: document.getElementById('view-timeline'),
+        laporan: document.getElementById('view-laporan'),
+        tetapan: document.getElementById('view-tetapan'),
+        pentadbiran: null,
+        kurikulum: null,
+        hem: null,
+        kokurikulum: null
+      };
+
+      function setActiveNav(targetBtn){
+        navButtons.forEach(btn => btn.classList.toggle('active', btn===targetBtn));
+      }
+      function showView(id){
+        Object.values(views).forEach(v => {
+          if(!v) return;
+          v.classList.remove('active');
+        });
+        if(id === 'dashboard'){
+          views.dashboard.classList.add('active');
+        } else if(id === 'timeline'){
+          views.timeline.classList.add('active');
+        } else if(id === 'laporan'){
+          views.laporan.classList.add('active');
+        } else if(id === 'tetapan'){
+          views.tetapan.classList.add('active');
+        } else {
+          views.domain.classList.add('active');
+        }
+      }
+
+      navButtons.forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const v = btn.getAttribute('data-view');
+          const dom = btn.getAttribute('data-domain');
+          setActiveNav(btn);
+          if(v === 'dashboard'){
+            showView('dashboard');
+          } else if(v === 'timeline'){
+            showView('timeline');
+          } else if(v === 'laporan'){
+            showView('laporan');
+          } else if(v === 'tetapan'){
+            showView('tetapan');
+          } else {
+            currentDomain = dom || currentDomain;
+            document.getElementById('current-domain-label').textContent = currentDomain;
+            showView('domain');
+            renderDomainTable();
+          }
+          renderDashboard();
+          renderLaporan();
+          renderTimelineCalendar();
+          renderTimelineList();
+        });
+      });
+
+      document.getElementById('btn-jump-dashboard').addEventListener('click', ()=>{
+        const dashBtn = Array.from(navButtons).find(b=>b.getAttribute('data-view')==='dashboard');
+        if(dashBtn){dashBtn.click();}
+      });
+
+      // FORM HANDLING
+      const formProgram = document.getElementById('form-program');
+      const fldTarikh = document.getElementById('fld-tarikh');
+      const fldJenis = document.getElementById('fld-jenis');
+      const fldUnit = document.getElementById('fld-unit');
+      const fldSasaran = document.getElementById('fld-sasaran');
+      const fldTajuk = document.getElementById('fld-tajuk');
+      const fldFokus = document.getElementById('fld-fokus');
+      const fldStandard = document.getElementById('fld-standard');
+      const fldStatus = document.getElementById('fld-status');
+      const fldPautan = document.getElementById('fld-pautan');
+      const fldCatatan = document.getElementById('fld-catatan');
+
+      document.getElementById('btn-clear-form').addEventListener('click', ()=>{
+        formProgram.reset();
+        fldTarikh.value = todayISO();
+      });
+
+      formProgram.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const rec = {
+          id: Date.now(),
+          domain: currentDomain,
+          tarikh: fldTarikh.value || todayISO(),
+          jenis: fldJenis.value || '',
+          unit: fldUnit.value || '',
+          sasaran: fldSasaran.value || '',
+          tajuk: fldTajuk.value || '',
+          fokus: fldFokus.value || '',
+          standard: fldStandard.value || '',
+          status: fldStatus.value || 'Dirancang',
+          pautan: fldPautan.value || '',
+          catatan: fldCatatan.value || ''
+        };
+        records.push(rec);
+        saveRecords();
+        formProgram.reset();
+        fldTarikh.value = todayISO();
+        renderDashboard();
+        renderDomainTable();
+        renderLaporan();
+        renderTimelineCalendar();
+        renderTimelineList();
+        alert('Rekod berjaya disimpan di domain: ' + currentDomain);
+      });
+
+      // FILTERS FOR DOMAIN TABLE
+      const fltDari = document.getElementById('flt-dari');
+      const fltHingga = document.getElementById('flt-hingga');
+      const fltStatus = document.getElementById('flt-status');
+      const fltSasaran = document.getElementById('flt-sasaran');
+      const fltCari = document.getElementById('flt-cari');
+      document.getElementById('btn-reset-filter').addEventListener('click', ()=>{
+        fltDari.value = '';
+        fltHingga.value = '';
+        fltStatus.value = '';
+        fltSasaran.value = '';
+        fltCari.value = '';
+        renderDomainTable();
+      });
+      [fltDari, fltHingga, fltStatus, fltSasaran, fltCari].forEach(el=>{
+        el.addEventListener('input', renderDomainTable);
+      });
+
+      function filterDomainRecords(){
+        return records.filter(r=>r.domain === currentDomain).filter(r=>{
+          if(fltStatus.value && r.status !== fltStatus.value) return false;
+          if(fltSasaran.value && r.sasaran !== fltSasaran.value) return false;
+          if(fltDari.value && compareISO(r.tarikh, fltDari.value) < 0) return false;
+          if(fltHingga.value && compareISO(r.tarikh, fltHingga.value) > 0) return false;
+          if(fltCari.value){
+            const q = fltCari.value.toLowerCase();
+            const blob = (r.tajuk + ' ' + r.unit + ' ' + r.standard + ' ' + r.fokus + ' ' + r.catatan).toLowerCase();
+            if(!blob.includes(q)) return false;
+          }
+          return true;
+        }).sort((a,b)=>compareISO(a.tarikh,b.tarikh));
+      }
+
+      function renderDomainTable(){
+        const tbody = document.querySelector('#table-domain tbody');
+        tbody.innerHTML = '';
+        const list = filterDomainRecords();
+        if(list.length === 0){
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          td.className = 'tiny-muted';
+          td.textContent = 'Tiada rekod untuk domain ini. Tambah rekod baharu menggunakan borang di atas.';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+        list.forEach(r=>{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${formatDate(r.tarikh)}</td>
+            <td>${r.unit || '-'}</td>
+            <td>
+              <strong>${r.tajuk || '-'}</strong>
+              <div class="tiny-muted">
+                ${r.jenis || ''}${r.jenis && r.catatan ? ' · ' : ''}${r.catatan ? (r.catatan.length>80 ? r.catatan.slice(0,80)+'…' : r.catatan) : ''}
+              </div>
+            </td>
+            <td><span class="status-chip" data-status="${r.status}">${r.status}</span></td>
+            <td>
+              <span class="tag"><strong>▶</strong> ${r.sasaran || '-'}</span>
+            </td>
+            <td>
+              ${r.standard ? `<div class="tag"><strong>Std:</strong> ${r.standard}</div>` : ''}
+              ${r.fokus ? `<div class="tag"><strong>Fokus:</strong> ${r.fokus}</div>` : ''}
+              ${r.pautan ? `<div class="tag"><strong>Eviden:</strong> <span>Link</span></div>` : ''}
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // DASHBOARD RENDER
+      function renderDashboard(){
+        const today = todayISO();
+        const totalPent = records.filter(r=>r.domain==='Pentadbiran').length;
+        const totalKur = records.filter(r=>r.domain==='Kurikulum').length;
+        const totalHem = records.filter(r=>r.domain==='HEM').length;
+        const totalKoku = records.filter(r=>r.domain==='Kokurikulum').length;
+        const totalAll = records.length;
+
+        document.getElementById('stat-total-pentadbiran').textContent = totalPent;
+        document.getElementById('stat-total-kurikulum').textContent = totalKur;
+        document.getElementById('stat-total-hem').textContent = totalHem;
+        document.getElementById('stat-total-kokurikulum').textContent = totalKoku;
+        document.getElementById('stat-total-all').textContent = totalAll;
+
+        const d = {Dirancang:0,'Dalam Pelaksanaan':0,Selesai:0,Tangguh:0};
+        records.forEach(r=>{
+          if(d[r.status] !== undefined) d[r.status]++;
+        });
+        document.getElementById('stat-status-dirancang').textContent = d.Dirancang;
+        document.getElementById('stat-status-pelaksanaan').textContent = d['Dalam Pelaksanaan'];
+        document.getElementById('stat-status-selesai').textContent = d.Selesai;
+        document.getElementById('stat-status-tangguh').textContent = d.Tangguh;
+
+        // Tugas hari ini
+        const tbodyToday = document.querySelector('#table-hari-ini tbody');
+        tbodyToday.innerHTML = '';
+        const todayList = records.filter(r=>r.tarikh===today).sort((a,b)=>a.domain.localeCompare(b.domain));
+        document.getElementById('caption-hari-ini').textContent =
+          'Tarikh: ' + formatDate(today) + ' · ' + (todayList.length||0) + ' rekod';
+        if(todayList.length === 0){
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 4;
+          td.className = 'tiny-muted';
+          td.textContent = 'Tiada tugas / program dijadualkan pada hari ini.';
+          tr.appendChild(td);
+          tbodyToday.appendChild(tr);
+        }else{
+          todayList.forEach(r=>{
+            const tr = document.createElement('tr');
+            tr.classList.add('highlight-today');
+            tr.innerHTML = `
+              <td>${formatDate(r.tarikh)}</td>
+              <td>${r.domain}</td>
+              <td>
+                <strong>${r.tajuk}</strong>
+                <div class="tiny-muted">${r.unit || ''}</div>
+              </td>
+              <td><span class="status-chip" data-status="${r.status}">${r.status}</span></td>
+            `;
+            tbodyToday.appendChild(tr);
+          });
+        }
+
+        // Program 7 hari akan datang
+        const tbodyUpcoming = document.querySelector('#table-akan-datang tbody');
+        tbodyUpcoming.innerHTML = '';
+        const weekAhead = addDaysISO(today,7);
+        const upcoming = records
+          .filter(r=>compareISO(r.tarikh,today)>=0 && compareISO(r.tarikh,weekAhead)<=0)
+          .sort((a,b)=>compareISO(a.tarikh,b.tarikh))
+          .slice(0,15);
+        if(upcoming.length === 0){
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 4;
+          td.className = 'tiny-muted';
+          td.textContent = 'Tiada program / intervensi direkodkan dalam tempoh 7 hari akan datang.';
+          tr.appendChild(td);
+          tbodyUpcoming.appendChild(tr);
+        }else{
+          upcoming.forEach(r=>{
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${formatDate(r.tarikh)}</td>
+              <td>${r.domain}</td>
+              <td>
+                <strong>${r.tajuk}</strong>
+                <div class="tiny-muted">${r.unit || ''}</div>
+              </td>
+              <td>${r.sasaran || '-'}</td>
+            `;
+            tbodyUpcoming.appendChild(tr);
+          });
+        }
+      }
+
+      // LAPORAN
+      function renderLaporan(){
+        const domains = ['Pentadbiran','Kurikulum','HEM','Kokurikulum'];
+        const statuses = ['Dirancang','Dalam Pelaksanaan','Selesai','Tangguh'];
+        const tbodyDom = document.querySelector('#table-laporan-domain tbody');
+        tbodyDom.innerHTML = '';
+        domains.forEach(dom=>{
+          const row = {domain:dom, Dirancang:0,'Dalam Pelaksanaan':0,Selesai:0,Tangguh:0};
+          records.filter(r=>r.domain===dom).forEach(r=>{
+            if(row[r.status]!==undefined) row[r.status]++;
+          });
+          const jumlah = statuses.reduce((s,k)=>s+row[k],0);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${dom}</strong></td>
+            <td>${row.Dirancang}</td>
+            <td>${row['Dalam Pelaksanaan']}</td>
+            <td>${row.Selesai}</td>
+            <td>${row.Tangguh}</td>
+            <td><strong>${jumlah}</strong></td>
+          `;
+          tbodyDom.appendChild(tr);
+        });
+
+        const tbodyLast = document.querySelector('#table-laporan-terkini tbody');
+        tbodyLast.innerHTML = '';
+        const latest = [...records].sort((a,b)=>{
+          const cmp = compareISO(b.tarikh,a.tarikh);
+          if(cmp!==0) return cmp;
+          return b.id - a.id;
+        }).slice(0,10);
+        if(latest.length === 0){
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 5;
+          td.className = 'tiny-muted';
+          td.textContent = 'Tiada rekod setakat ini.';
+          tr.appendChild(td);
+          tbodyLast.appendChild(tr);
+        }else{
+          latest.forEach(r=>{
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${formatDate(r.tarikh)}</td>
+              <td>${r.domain}</td>
+              <td>${r.tajuk}</td>
+              <td>${r.unit || '-'}</td>
+              <td><span class="status-chip" data-status="${r.status}">${r.status}</span></td>
+            `;
+            tbodyLast.appendChild(tr);
+          });
+        }
+      }
+
+      // SUMMARY BADGE
+      function updateSummaryBadge(){
+        const badge = document.getElementById('summary-total-badge');
+        const info = document.getElementById('summary-last-sync');
+        const total = records.length;
+        badge.textContent = total + ' rekod aktif';
+        if(lastSync){
+          const d = lastSync;
+          info.textContent = 'Kali terakhir dikemas kini: ' + d.toLocaleString('ms-MY');
+        }else{
+          info.textContent = 'Data tempatan (localStorage)';
+        }
+      }
+
+      // TETAPAN IMPORT/EXPORT
+      document.getElementById('btn-export-data').addEventListener('click', ()=>{
+        const json = JSON.stringify(records, null, 2);
+        const ta = document.getElementById('import-area');
+        ta.value = json;
+        ta.select();
+        try{ document.execCommand('copy'); }catch(e){}
+        alert('Data telah dijana dalam format JSON. Anda boleh salin dan simpan di tempat selamat.');
+      });
+
+      document.getElementById('btn-import-data').addEventListener('click', ()=>{
+        const ta = document.getElementById('import-area');
+        if(!ta.value.trim()){
+          alert('Tiada data untuk diimport.');
+          return;
+        }
+        try{
+          const parsed = JSON.parse(ta.value);
+          if(!Array.isArray(parsed)) throw new Error('Format mesti array');
+          records = parsed;
+          saveRecords();
+          renderDashboard();
+          renderDomainTable();
+          renderLaporan();
+          renderTimelineCalendar();
+          renderTimelineList();
+          alert('Data berjaya diimport.');
+        }catch(e){
+          alert('Ralat import data: ' + e.message);
+        }
+      });
+
+      document.getElementById('btn-reset-data').addEventListener('click', ()=>{
+        if(!confirm('Anda pasti mahu reset SEMUA data? Tindakan ini tidak boleh dibatalkan.')) return;
+        records = [];
+        saveRecords();
+        renderDashboard();
+        renderDomainTable();
+        renderLaporan();
+        renderTimelineCalendar();
+        renderTimelineList();
+        document.getElementById('import-area').value = '';
+      });
+
+      // TIMELINE + CALENDAR
+      const calMonthLabel = document.getElementById('cal-month-label');
+      const calGrid = document.getElementById('cal-grid');
+      const calPrev = document.getElementById('cal-prev');
+      const calNext = document.getElementById('cal-next');
+      const tlDomainSel = document.getElementById('tl-domain');
+      const tlCari = document.getElementById('tl-cari');
+      const tlList = document.getElementById('timeline-list');
+
+      function initTimelineState(){
+        const now = new Date();
+        timelineMonth = now.getMonth(); // 0-11
+        timelineYear = now.getFullYear();
+        timelineSelectedDate = todayISO();
+      }
+
+      calPrev.addEventListener('click', ()=>{
+        timelineMonth--;
+        if(timelineMonth < 0){
+          timelineMonth = 11;
+          timelineYear--;
+        }
+        renderTimelineCalendar();
+      });
+      calNext.addEventListener('click', ()=>{
+        timelineMonth++;
+        if(timelineMonth > 11){
+          timelineMonth = 0;
+          timelineYear++;
+        }
+        renderTimelineCalendar();
+      });
+      tlDomainSel.addEventListener('change', ()=>{
+        timelineDomainFilter = tlDomainSel.value || 'Semua';
+        renderTimelineCalendar();
+        renderTimelineList();
+      });
+      tlCari.addEventListener('input', ()=>{
+        renderTimelineList();
+      });
+
+      function getMonthNameMs(m){
+        const names = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+        return names[m] || '';
+      }
+
+      function buildEventDatesMap(){
+        const map = {};
+        const domainFilter = timelineDomainFilter;
+        records.forEach(r=>{
+          if(domainFilter !== 'Semua' && r.domain !== domainFilter) return;
+          if(!map[r.tarikh]) map[r.tarikh] = [];
+          map[r.tarikh].push(r);
+        });
+        return map;
+      }
+
+      function renderTimelineCalendar(){
+        if(timelineMonth == null || timelineYear == null){
+          initTimelineState();
+        }
+        const year = timelineYear;
+        const month = timelineMonth; // 0-11
+        calMonthLabel.textContent = getMonthNameMs(month) + ' ' + year;
+
+        const first = new Date(year, month, 1);
+        // Anggap Isnin=0, Ahad=6
+        let startIndex = first.getDay() - 1;
+        if(startIndex < 0) startIndex = 6; // Jika Ahad
+        const daysInMonth = new Date(year, month+1, 0).getDate();
+
+        calGrid.innerHTML = '';
+        const eventsMap = buildEventDatesMap();
+        const today = todayISO();
+
+        for(let i=0;i<startIndex;i++){
+          const cell = document.createElement('div');
+          cell.className = 'calendar-cell empty';
+          calGrid.appendChild(cell);
+        }
+
+        for(let d=1; d<=daysInMonth; d++){
+          const dateISO = year + '-' + String(month+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+          const cell = document.createElement('div');
+          cell.className = 'calendar-cell';
+          cell.textContent = d;
+
+          if(eventsMap[dateISO]){
+            cell.classList.add('has-events');
+          }
+          if(dateISO === today){
+            cell.classList.add('today');
+          }
+          if(dateISO === timelineSelectedDate){
+            cell.classList.add('selected');
+          }
+
+          cell.addEventListener('click', ()=>{
+            timelineSelectedDate = dateISO;
+            renderTimelineCalendar();
+            scrollTimelineToDate(dateISO);
+          });
+
+          calGrid.appendChild(cell);
+        }
+      }
+
+      function scrollTimelineToDate(dateISO){
+        const el = document.getElementById('tl-date-'+dateISO);
+        if(el){
+          el.scrollIntoView({behavior:'smooth',block:'start'});
+        }
+      }
+
+      function renderTimelineList(){
+        tlList.innerHTML = '';
+        if(records.length === 0){
+          tlList.innerHTML = '<div class="tiny-muted">Tiada rekod untuk dipaparkan.</div>';
+          return;
+        }
+        const domainFilter = timelineDomainFilter;
+        const q = (tlCari.value || '').toLowerCase();
+
+        let list = records.filter(r=>{
+          if(domainFilter !== 'Semua' && r.domain !== domainFilter) return false;
+          if(q){
+            const blob = (r.tajuk + ' ' + r.unit + ' ' + r.standard + ' ' + r.fokus + ' ' + r.catatan).toLowerCase();
+            if(!blob.includes(q)) return false;
+          }
+          return true;
+        }).sort((a,b)=>compareISO(a.tarikh,b.tarikh));
+
+        if(list.length === 0){
+          tlList.innerHTML = '<div class="tiny-muted">Tiada rekod yang sepadan dengan penapis.</div>';
+          return;
+        }
+
+        const today = todayISO();
+        const thisWeekEnd = addDaysISO(today,6);
+        const nextWeekEnd = addDaysISO(thisWeekEnd,7);
+        const todayDate = new Date(today);
+
+        const groupsOrder = [
+          'Hari ini',
+          'Minggu ini',
+          'Minggu depan',
+          'Bulan ini',
+          'Bulan akan datang',
+          'Rekod lampau'
+        ];
+        const groups = {
+          'Hari ini':[],
+          'Minggu ini':[],
+          'Minggu depan':[],
+          'Bulan ini':[],
+          'Bulan akan datang':[],
+          'Rekod lampau':[]
+        };
+
+        const thisMonth = today.slice(0,7); // YYYY-MM
+        function monthStr(d){return d.slice(0,7);}
+
+        list.forEach(r=>{
+          const t = r.tarikh;
+          if(compareISO(t,today) === 0){
+            groups['Hari ini'].push(r);
+          }else if(compareISO(t,today) > 0 && compareISO(t,thisWeekEnd) <= 0){
+            groups['Minggu ini'].push(r);
+          }else if(compareISO(t,thisWeekEnd) > 0 && compareISO(t,nextWeekEnd) <= 0){
+            groups['Minggu depan'].push(r);
+          }else if(compareISO(t,nextWeekEnd) > 0 && monthStr(t) === thisMonth){
+            groups['Bulan ini'].push(r);
+          }else if(compareISO(t,today) > 0 && monthStr(t) !== thisMonth){
+            groups['Bulan akan datang'].push(r);
+          }else{
+            groups['Rekod lampau'].push(r);
+          }
+        });
+
+        groupsOrder.forEach(label=>{
+          const arr = groups[label];
+          if(!arr || arr.length === 0) return;
+          const groupDiv = document.createElement('div');
+          groupDiv.className = 'timeline-group';
+          groupDiv.innerHTML = `
+            <div class="timeline-group-title">
+              <span>${label}</span>
+              <span class="badge">${arr.length} rekod</span>
+            </div>
+          `;
+          arr.forEach(r=>{
+            const item = document.createElement('div');
+            const isToday = (r.tarikh === today);
+            item.className = 'timeline-item' + (isToday ? ' today' : '');
+            item.setAttribute('data-id', r.id);
+            item.innerHTML = `
+              <div class="timeline-item-date">
+                ${formatDate(r.tarikh)}<br>
+                <span class="tiny-muted">${r.domain}</span>
+              </div>
+              <div class="timeline-item-main" id="tl-date-${r.tarikh}">
+                <strong>${r.tajuk}</strong>
+                <div class="timeline-item-meta">
+                  ${r.unit || '-'} · ${r.jenis || '-'} · Sasaran: ${r.sasaran || '-'}
+                </div>
+                <div class="timeline-item-tags">
+                  <span class="timeline-status-pill" data-status="${r.status}">${r.status}</span>
+                  ${r.standard ? `<span class="timeline-tag">Std: ${r.standard}</span>` : ''}
+                  ${r.fokus ? `<span class="timeline-tag">Fokus: ${r.fokus}</span>` : ''}
+                  ${r.pautan ? `<span class="timeline-tag">Eviden</span>` : ''}
+                </div>
+              </div>
+            `;
+            item.addEventListener('click', ()=>openPopup(r));
+            groupDiv.appendChild(item);
+          });
+          tlList.appendChild(groupDiv);
+        });
+      }
+
+      // POPUP DETAIL TIMELINE
+      const popupBackdrop = document.getElementById('popup-backdrop');
+      const popupClose = document.getElementById('popup-close');
+      const popupClose2 = document.getElementById('popup-close-2');
+      const popupCopy = document.getElementById('popup-copy');
+
+      function openPopup(rec){
+        document.getElementById('popup-title').textContent = rec.tajuk || '-';
+        document.getElementById('popup-sub').textContent = `${formatDate(rec.tarikh)} · ${rec.domain}`;
+        document.getElementById('popup-date').textContent = formatDate(rec.tarikh);
+        document.getElementById('popup-domain-unit').textContent = `${rec.domain} · ${rec.unit || '-'}`;
+        document.getElementById('popup-jenis-sasaran').textContent =
+          `${rec.jenis || '-'} · Sasaran: ${rec.sasaran || '-'}`;
+        document.getElementById('popup-status').textContent = rec.status || '-';
+        document.getElementById('popup-standard-fokus').textContent =
+          `${rec.standard || '-'}${rec.fokus ? ' · '+rec.fokus : ''}`;
+        document.getElementById('popup-eviden').textContent = rec.pautan || '-';
+        document.getElementById('popup-catatan').textContent = rec.catatan || '-';
+        popupBackdrop.classList.add('active');
+        popupBackdrop.setAttribute('data-id', rec.id);
+      }
+
+      function closePopup(){
+        popupBackdrop.classList.remove('active');
+      }
+      popupClose.addEventListener('click', closePopup);
+      popupClose2.addEventListener('click', closePopup);
+      popupBackdrop.addEventListener('click', (e)=>{
+        if(e.target === popupBackdrop) closePopup();
+      });
+
+      popupCopy.addEventListener('click', ()=>{
+        const id = popupBackdrop.getAttribute('data-id');
+        const rec = records.find(r=>String(r.id)===String(id));
+        if(!rec) return;
+        const text =
+`[${formatDate(rec.tarikh)}] ${rec.domain} – ${rec.tajuk}
+Unit/Sub-Unit: ${rec.unit || '-'}
+Jenis: ${rec.jenis || '-'}
+Sasaran: ${rec.sasaran || '-'}
+Status: ${rec.status || '-'}
+Standard/Fokus: ${rec.standard || '-'}${rec.fokus ? ' · '+rec.fokus : ''}
+Eviden: ${rec.pautan || '-'}
+Catatan: ${rec.catatan || '-'}`;
+        navigator.clipboard && navigator.clipboard.writeText(text).then(()=>{
+          alert('Ringkasan telah disalin.');
+        }).catch(()=>{
+          alert('Tidak dapat salin secara automatik, tetapi anda boleh pilih dan salin sendiri.');
+        });
+      });
+
+      // INIT
+      function init(){
+        loadRecords();
+        fldTarikh.value = todayISO();
+        initTimelineState();
+        renderDashboard();
+        renderDomainTable();
+        renderLaporan();
+        renderTimelineCalendar();
+        renderTimelineList();
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>
